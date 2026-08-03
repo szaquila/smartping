@@ -1,0 +1,30 @@
+{
+    // 为编辑器提供 JSON Schema 的引用路径，实现配置的智能提示、自动补全和实时校验
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    // 核心排版规则（对齐你之前的偏好）
+    "printWidth": 200, // 单行最大字符数（你之前配置的宽度）
+    "tabWidth": 4, // 缩进宽度为 4 个空格
+    "useTabs": false, // 使用空格而不是 Tab
+    "semi": true, // 语句末尾添加分号
+    "singleQuote": true, // 使用单引号
+    "trailingComma": "all", // 在多行结构中保留尾随逗号
+    "bracketSpacing": true, // 对象括号内添加空格，如 { foo: bar }
+    "arrowParens": "always", // 箭头函数参数始终添加括号，如 (x) => x
+    "endOfLine": "lf", // 统一使用 LF 换行符（Linux/Mac 标准）
+    "insertFinalNewline": true, // 在文件末尾自动添加一个换行符
+    // 忽略不需要格式化的目录或文件
+    "ignorePatterns": ["dist/**", "node_modules/**", "public/**"],
+    // 实验性功能：自动排序导入语句（受 eslint-plugin-perfectionist 启发）
+    "experimentalSortImports": {
+        "groups": [
+            "builtin", // Node.js 内置模块
+            "external", // 第三方库
+            "internal", // 项目内部别名（如 @/ 或 ~/）
+            ["parent", "sibling", "index"] // 相对路径导入
+        ],
+        "internalPattern": ["@/", "~/"], // 识别为内部导入的前缀
+        "newlinesBetween": true // 导入组之间保留空行
+    },
+    // 实验性功能：自动排序 package.json 中的字段
+    "experimentalSortPackageJson": true
+}

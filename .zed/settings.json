@@ -1,0 +1,16 @@
+{
+    "languages": {
+        "HTML": {
+            "format_on_save": "on",
+            "prettier": {
+                "allowed": false
+            },
+            "formatter": {
+                "external": {
+                    "command": "/home/ubuntu/.local/share/pnpm/bin/oxfmt",
+                    "arguments": ["--stdin-filepath", "{buffer_path}"]
+                }
+            }
+        }
+    }
+}
