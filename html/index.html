@@ -283,7 +283,7 @@
                     toolbox: { feature: { dataView: { show: true, readOnly: false }, dataZoom: { yAxisIndex: 'none' }, restore: {}, saveAsImage: {} } },
                     tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
                     grid: { x: 20, x2: 0, left: '0%' },
-                    dataZoom: [{ type: 'slider', start: 80, xAxisIndex: [0], end: 100 }],
+                    dataZoom: [{ type: 'slider', start: 0, xAxisIndex: [0], end: 100 }],
                     xAxis: {},
                     yAxis: { offset: -30, axisLine: { show: false }, splitLine: { show: true, lineStyle: { type: 'dashed' } } },
                     series: [],
@@ -337,7 +337,9 @@
                         formatter: function (params) {
                             let result = params[0].axisValue + '<br/>'; // 获取 X 轴的值
                             params.forEach(function (item) {
-                                result += item.marker + item.seriesName + ': ' + Math.floor(item.value) + '<br/>';
+                                if (item.value > '0') {
+                                    result += item.marker + item.seriesName + ': ' + Math.floor(item.value) + '<br/>';
+                                }
                             });
                             return result;
                         },
@@ -431,9 +433,7 @@
                             '\
                 min:' +
                             data.mindelay[data.maxdelay.length - 1] +
-                            '<span style = "color:red"> losspk:' +
-                            Math.floor(Number(data.losspk[data.maxdelay.length - 1])) +
-                            '%</span>)</span></p></li>',
+                            ')</span></p></li>',
                     );
                 } else {
                     $('.list').append(
@@ -450,9 +450,7 @@
                             '\
               min:' +
                             data.mindelay[data.maxdelay.length - 1] +
-                            '<span> losspk:' +
-                            Math.floor(Number(data.losspk[data.maxdelay.length - 1])) +
-                            '%</span>)</span></p></li>',
+                            ')</span></p></li>',
                     );
                 }
                 $('li.name').on('click', function () {
