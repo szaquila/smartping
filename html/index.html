@@ -184,6 +184,8 @@
             var len_losspk = 25; // 判断是否丢包起始位置
             var Topoip = []; // 未显示的IP
             var controller_time = 1; // 定时器开关 1开（默认）0关
+            var Agents = {}; // 代理列表
+            var Losses = {}; // 丢包节点
 
             getLineChart('');
             // 返回数组要求
@@ -274,7 +276,7 @@
             function notLossData() {
                 opt = {
                     title: {
-                        text: '当前节点未检测到异常数据',
+                        text: Nodname_title + '未检测到异常数据',
                         left: 'center',
                         top: '30%',
                         right: 'auto',
@@ -386,10 +388,11 @@
                 myChart.setOption(opt);
             }
             // 显示一个时间段内丢包的探测目的地
-            function appdline(Ip, Name, data) {
+            function appdline(Nodname, Ip, Name, data) {
                 // var index = Losspk.push({ type: "line", smooth: true, name: Nodname_title.split("-")[0] + "-->" + Name, lineStyle: { color: colors[ - 1] }, data: data.losspk });
                 var index = Show.length + 1;
-                Show[index - 1] = Nodname_title.split('-')[0] + '-->' + Name;
+                let lastNum = Nodname.match(/\d+$/)[0];
+                Show[index - 1] = Nodname.replace(/-.*/, '-') + lastNum + '-->' + Name;
                 Losspk[index - 1] = {
                     type: 'line',
                     smooth: true,
@@ -470,9 +473,11 @@
                 }
                 var now = new Date();
                 var now_ms = now.getSeconds() * 1000 + now.getMilliseconds();
-                setInterval(function () {
-                    getLineChart(url);
-                }, 60000 - now_ms);
+                if (url) {
+                    setInterval(function () {
+                        getLineChart(url);
+                    }, 60000 - now_ms);
+                }
             }
             function changeAgent(n, url) {
                 $('.alerticon-' + n)
@@ -490,6 +495,60 @@
                     // } else {
                     return addr.includes(target);
                     // }
+                });
+            }
+            function detectTarget(ip, name) {
+                if (ip == '') return;
+                clearAllIntervals();
+                resetChart();
+                $('.list').html('');
+                Nodname_title = name;
+                // 1. 将 forEach 改为 map，把每个请求包装成一个 Promise
+                let promises = Object.entries(Agents).map(([node, agent]) => {
+                    return $.get('/api/proxy.json', {
+                        g: 'http://' + agent.addr + ':' + agent.port + '/api/ping.json?ip=' + ip
+                    }).done(function (data) {
+                        // 这里保留你原有的数据处理逻辑
+                        Lastcheck = data.lastcheck;
+                        let i = 0.0;
+                        let j = 0.01;
+                        let y = data.losspk; // 建议加上 let 避免污染全局
+
+                        if (Array.isArray(y) && y.find(checkAge)) {
+                            let dk = JSON.parse(JSON.stringify(data)); // 建议深拷贝，防止修改原对象
+                            dk.losspk = dk.losspk.map((v) => (v > '0' ? (Number(v) + i).toFixed(2) : v));
+
+                            appdline(node, ip, name, dk);
+
+                            i = i + 0.1;
+                            if (i >= 1) {
+                                i = j;
+                                j = j + 0.01;
+                                if (j >= 0.1) j = 0.01;
+                            }
+                        }
+                    }).fail(function(err) {
+                        // 防止某一个节点请求失败导致整体崩溃
+                        console.error('请求失败:', node, err);
+                    });
+                });
+
+                // 2. 等待所有请求完成
+                Promise.all(promises).then(() => {
+                    // 3. 所有的异步请求都处理完毕后，才会执行这里的代码！
+                    // console.log('所有节点数据已处理完毕', Show, Show.length);
+                    if (Show.length == 0) {
+                        notLossData();
+                    } else {
+                        loadLossData();
+                    }
+                }).catch(err => {
+                    console.error('所有请求处理过程中发生严重错误:', err);
+                });
+            }
+            function loadTargetNode() {
+                Object.entries(Losses).forEach(([name, ip]) => {
+                    $('#target_node').append('<option value="' + ip + '">' + name + '</option>');
                 });
             }
             function getLineChart(url) {
@@ -514,6 +573,8 @@
                     $('#agentname').html(' (' + result['Name'] + ')');
                     AgentMode(result['Mode']);
                     $('#verion').html('Version: ' + result['Ver']);
+                    Agents = {};
+                    Losses = {};
                     $.each(result['Network'], function (i, network) {
                         if (network['Smartping']) {
                             $('.agentlist').append(
@@ -530,6 +591,7 @@
                                     network['Name'] +
                                     '</a></td></tr>',
                             );
+                            Agents[network['Name']] = {addr: network['Addr'], port: result['Port']};
                         }
                     });
                     targets = $('#target').val().trim().split(/[ ,;]/);
@@ -545,7 +607,7 @@
                                 "<li class='top two'>最大延迟</li>" +
                                 "<li class='top three'>最小延迟</li>" +
                                 "<li class='top four'>平均延迟</li>" +
-                                "</ul><ul class='ch-s'><li id='detec_tar'>探测目标</li><li id='show_tar'>异常目标</li></ul>" +
+                                "</ul><ul class='ch-s'><span id='detec_tar'>探测目标</span><li id='show_tar'>异常目标</li></ul>" +
                                 "<div id='top_main' style='width:1000px;height:600px;'></div>" +
                                 "<ul class='list'></ul>",
                         );
@@ -568,14 +630,15 @@
                                 y = data[key].losspk;
                                 // s = y.slice(y.length * 0.5, y.length); // 取后30分钟的数据
 
-                                if (y.find(checkAge)) {
+                                if (Array.isArray(y) && y.find(checkAge)) {
                                     // 给丢包数量加随机数0.01-0.99, 防止多节点丢包数相同时画的线重合
                                     dk = data[key];
                                     // console.log(dk.losspk);
                                     dk.losspk = dk.losspk.map((v) => (v > '0' ? (Number(v) + i).toFixed(2) : v));
 
                                     if (result['Network'][key] && result['Network'][key]['Name']) {
-                                        appdline(key, result['Network'][key]['Name'], dk);
+                                        appdline(result['Name'], key, result['Network'][key]['Name'], dk);
+                                        Losses[result['Network'][key]['Name']] = key;
                                     } else {
                                         // 本地已经删除，远程还没同步导致缺少数据
                                         // console.log(result['Network'][key]);
@@ -591,11 +654,13 @@
                                     }
                                 }
                             }
+                            $('#detec_tar').html('<select id="target_node" style="width: 130px" onchange="detectTarget(this.value, this.options[this.selectedIndex].text)"><option value="">选择目标</option></select>');
                             $('#show_tar').html('异常目标：' + Show.length);
                             if (Show.length == 0) {
                                 notLossData();
                             } else {
                                 loadLossData();
+                                loadTargetNode();
                             }
                         });
                     } else {
@@ -746,6 +811,12 @@
                 padding: 5px 20px;
                 float: left;
                 border: 1px solid #adb0b8;
+            }
+            .ch-s span {
+                display: block;
+                margin-right: 10px;
+                padding: 0px 0px;
+                float: left;
             }
             .ch-u li {
                 display: block;
