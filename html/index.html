@@ -506,45 +506,49 @@
                 // 1. 将 forEach 改为 map，把每个请求包装成一个 Promise
                 let promises = Object.entries(Agents).map(([node, agent]) => {
                     return $.get('/api/proxy.json', {
-                        g: 'http://' + agent.addr + ':' + agent.port + '/api/ping.json?ip=' + ip
-                    }).done(function (data) {
-                        // 这里保留你原有的数据处理逻辑
-                        Lastcheck = data.lastcheck;
-                        let i = 0.0;
-                        let j = 0.01;
-                        let y = data.losspk; // 建议加上 let 避免污染全局
+                        g: 'http://' + agent.addr + ':' + agent.port + '/api/ping.json?ip=' + ip,
+                    })
+                        .done(function (data) {
+                            // 这里保留你原有的数据处理逻辑
+                            Lastcheck = data.lastcheck;
+                            let i = 0.0;
+                            let j = 0.01;
+                            let y = data.losspk; // 建议加上 let 避免污染全局
 
-                        if (Array.isArray(y) && y.find(checkAge)) {
-                            let dk = JSON.parse(JSON.stringify(data)); // 建议深拷贝，防止修改原对象
-                            dk.losspk = dk.losspk.map((v) => (v > '0' ? (Number(v) + i).toFixed(2) : v));
+                            if (Array.isArray(y) && y.find(checkAge)) {
+                                let dk = JSON.parse(JSON.stringify(data)); // 建议深拷贝，防止修改原对象
+                                dk.losspk = dk.losspk.map((v) => (v > '0' ? (Number(v) + i).toFixed(2) : v));
 
-                            appdline(node, ip, name, dk);
+                                appdline(node, ip, name, dk);
 
-                            i = i + 0.1;
-                            if (i >= 1) {
-                                i = j;
-                                j = j + 0.01;
-                                if (j >= 0.1) j = 0.01;
+                                i = i + 0.1;
+                                if (i >= 1) {
+                                    i = j;
+                                    j = j + 0.01;
+                                    if (j >= 0.1) j = 0.01;
+                                }
                             }
-                        }
-                    }).fail(function(err) {
-                        // 防止某一个节点请求失败导致整体崩溃
-                        console.error('请求失败:', node, err);
-                    });
+                        })
+                        .fail(function (err) {
+                            // 防止某一个节点请求失败导致整体崩溃
+                            console.error('请求失败:', node, err);
+                        });
                 });
 
                 // 2. 等待所有请求完成
-                Promise.all(promises).then(() => {
-                    // 3. 所有的异步请求都处理完毕后，才会执行这里的代码！
-                    // console.log('所有节点数据已处理完毕', Show, Show.length);
-                    if (Show.length == 0) {
-                        notLossData();
-                    } else {
-                        loadLossData();
-                    }
-                }).catch(err => {
-                    console.error('所有请求处理过程中发生严重错误:', err);
-                });
+                Promise.all(promises)
+                    .then(() => {
+                        // 3. 所有的异步请求都处理完毕后，才会执行这里的代码！
+                        // console.log('所有节点数据已处理完毕', Show, Show.length);
+                        if (Show.length == 0) {
+                            notLossData();
+                        } else {
+                            loadLossData();
+                        }
+                    })
+                    .catch((err) => {
+                        console.error('所有请求处理过程中发生严重错误:', err);
+                    });
             }
             function loadTargetNode() {
                 Object.entries(Losses).forEach(([name, ip]) => {
@@ -577,13 +581,19 @@
                     Losses = {};
                     $.each(result['Network'], function (i, network) {
                         if (network['Smartping']) {
+                            let tls = '';
+                            if (network['Tls']) {
+                                tls = 's';
+                            }
                             $('.agentlist').append(
                                 "<tr><td style='font-size:12px;white-space:nowrap;'><i class='alerticon-" +
                                     network['Name'] +
                                     "'></i>&nbsp;" +
                                     "<a onclick=changeAgent('" +
                                     network['Name'] +
-                                    "','http://" +
+                                    "','http" +
+                                    tls +
+                                    '://' +
                                     network['Addr'] +
                                     ':' +
                                     result['Port'] +
@@ -591,7 +601,7 @@
                                     network['Name'] +
                                     '</a></td></tr>',
                             );
-                            Agents[network['Name']] = {addr: network['Addr'], port: result['Port']};
+                            Agents[network['Name']] = { addr: network['Addr'], port: result['Port'] };
                         }
                     });
                     targets = $('#target').val().trim().split(/[ ,;]/);
@@ -654,7 +664,9 @@
                                     }
                                 }
                             }
-                            $('#detec_tar').html('<select id="target_node" style="width: 130px" onchange="detectTarget(this.value, this.options[this.selectedIndex].text)"><option value="">选择目标</option></select>');
+                            $('#detec_tar').html(
+                                '<select id="target_node" style="width: 130px" onchange="detectTarget(this.value, this.options[this.selectedIndex].text)"><option value="">选择目标</option></select>',
+                            );
                             $('#show_tar').html('异常目标：' + Show.length);
                             if (Show.length == 0) {
                                 notLossData();

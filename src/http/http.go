@@ -3,15 +3,16 @@ package http
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/cihub/seelog"
-	"github.com/smartping/smartping/src/g"
-	"github.com/wcharczuk/go-chart"
-	"github.com/wcharczuk/go-chart/drawing"
 	"log"
 	"net/http"
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/cihub/seelog"
+	"github.com/smartping/smartping/src/g"
+	"github.com/wcharczuk/go-chart"
+	"github.com/wcharczuk/go-chart/drawing"
 )
 
 func ValidIP4(ipAddress string) bool {
@@ -80,7 +81,12 @@ func StartHttp() {
 	configIndexRoutes()
 	seelog.Info("[func:StartHttp] starting to listen on ", g.Cfg.Port)
 	s := fmt.Sprintf(":%d", g.Cfg.Port)
-	err := http.ListenAndServe(s, nil)
+	var err error
+	if g.Cfg.Cert != "" && g.Cfg.Key != "" {
+		err = http.ListenAndServeTLS(s, g.Cfg.Cert, g.Cfg.Key, nil)
+	} else {
+		err = http.ListenAndServe(s, nil)
+	}
 	if err != nil {
 		log.Fatalln("[StartHttp]", err)
 	}

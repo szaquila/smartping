@@ -3,6 +3,8 @@ package g
 type Config struct {
 	Ver        string
 	Port       int
+	Cert       string
+	Key        string
 	Name       string
 	Addr       string
 	Mode       map[string]string
@@ -23,9 +25,10 @@ type NetworkMember struct {
 	Ping      []string
 	//Tools map[string][]string
 	Topology []map[string]string
+	Tls      bool
 }
 
-//Ping Struct
+// Ping Struct
 type PingSt struct {
 	SendPk   int
 	RevcPk   int
@@ -35,7 +38,7 @@ type PingSt struct {
 	MaxDelay float64
 }
 
-//Ping mini graph Struct
+// Ping mini graph Struct
 type PingStMini struct {
 	Lastcheck []string `json:"lastcheck"`
 	LossPk    []string `json:"losspk"`
