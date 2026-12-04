@@ -3,6 +3,7 @@ package g
 type Config struct {
 	Ver        string
 	Port       int
+	Tls        bool
 	Cert       string
 	Key        string
 	Name       string

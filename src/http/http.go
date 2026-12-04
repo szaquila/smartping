@@ -82,7 +82,7 @@ func StartHttp() {
 	seelog.Info("[func:StartHttp] starting to listen on ", g.Cfg.Port)
 	s := fmt.Sprintf(":%d", g.Cfg.Port)
 	var err error
-	if g.Cfg.Cert != "" && g.Cfg.Key != "" {
+	if g.Cfg.Tls && g.Cfg.Cert != "" && g.Cfg.Key != "" {
 		err = http.ListenAndServeTLS(s, g.Cfg.Cert, g.Cfg.Key, nil)
 	} else {
 		err = http.ListenAndServe(s, nil)

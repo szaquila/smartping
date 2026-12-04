@@ -866,35 +866,35 @@
                 //agent["Tools"]["Icmpping"]=new Array()
                 agent['Topology'] = new Array();
                 /*
-      $.each(config["Network"], function(Addr, agentconfig){
-          agent["Ping"].push(Addr)
-          agent["Tools"]["Icmpping"].push(Addr)
-          topoMap = new Map()
-          topoMap["Name"]=agentconfig["Name"]
-          topoMap["Addr"]=agentconfig["Addr"]
-          topoMap["Thdchecksec"]="0"
-          topoMap["Thdoccnum"]="0"
-          topoMap["Thdavgdelay"]="0"
-          topoMap["Thdloss"]="0"
-          agent["Topology"].push(topoMap)
-      })
-      */
+              $.each(config["Network"], function(Addr, agentconfig){
+                  agent["Ping"].push(Addr)
+                  agent["Tools"]["Icmpping"].push(Addr)
+                  topoMap = new Map()
+                  topoMap["Name"]=agentconfig["Name"]
+                  topoMap["Addr"]=agentconfig["Addr"]
+                  topoMap["Thdchecksec"]="0"
+                  topoMap["Thdoccnum"]="0"
+                  topoMap["Thdavgdelay"]="0"
+                  topoMap["Thdloss"]="0"
+                  agent["Topology"].push(topoMap)
+              })
+              */
                 config['Network'][newAgentIp] = agent;
                 //每个已有节点下加入新节点
                 /*
-      $.each(config["Network"], function(Addr, obj){
-          config["Network"][Addr]["Ping"].push(newAgentIp);
-          config["Network"][Addr]["Tools"]["Icmpping"].push(newAgentIp);
-          NewtopoMap = new Map()
-          NewtopoMap["Name"]=newAgentName
-          NewtopoMap["Addr"]=newAgentIp
-          NewtopoMap["Thdchecksec"]="0"
-          NewtopoMap["Thdoccnum"]="0"
-          NewtopoMap["Thdavgdelay"]="0"
-          NewtopoMap["Thdloss"]="0"
-          config["Network"][Addr]["Topology"].push(NewtopoMap)
-      })
-      */
+              $.each(config["Network"], function(Addr, obj){
+                  config["Network"][Addr]["Ping"].push(newAgentIp);
+                  config["Network"][Addr]["Tools"]["Icmpping"].push(newAgentIp);
+                  NewtopoMap = new Map()
+                  NewtopoMap["Name"]=newAgentName
+                  NewtopoMap["Addr"]=newAgentIp
+                  NewtopoMap["Thdchecksec"]="0"
+                  NewtopoMap["Thdoccnum"]="0"
+                  NewtopoMap["Thdavgdelay"]="0"
+                  NewtopoMap["Thdloss"]="0"
+                  config["Network"][Addr]["Topology"].push(NewtopoMap)
+              })
+              */
                 config['Network'][config['Addr']]['Ping'].push(newAgentIp);
                 //config["Network"][config["Addr"]]["Tools"]["Icmpping"].push(newAgentIp);
                 NewtopoMap = new Map();
@@ -927,13 +927,13 @@
                         }
                     });
                     /*
-        $.each(agentconfig["Tools"]["Icmpping"], function(toolIcmpIndex, toolIcmpAddr){
-            if(toolIcmpAddr==Addr){
-                config["Network"][iAddr]["Tools"]["Icmpping"].splice(toolIcmpIndex,1)
-                return false
-            }
-        })
-        */
+                $.each(agentconfig["Tools"]["Icmpping"], function(toolIcmpIndex, toolIcmpAddr){
+                    if(toolIcmpAddr==Addr){
+                        config["Network"][iAddr]["Tools"]["Icmpping"].splice(toolIcmpIndex,1)
+                        return false
+                    }
+                })
+                */
                     $.each(agentconfig['Topology'], function (topoIndex, topoObj) {
                         if (topoObj['Addr'] == Addr) {
                             config['Network'][iAddr]['Topology'].splice(topoIndex, 1);
@@ -1119,45 +1119,45 @@
                 }
             }
             /*/Ping节点测试网络 - 检测工具配置
-    function toolcfg(obj,Save){
-        if($(obj).attr("disabled") == "disabled"){
-            return
-        }
-        config=$.parseJSON(sessionStorage.getItem("config"))
-        if(Save){
-            nAddr=$("#toolscfgAddr").val()
-            NewToolsIcmpList = new Array()
-            $('.toolModallist tr').each(function(i){
-                if($(this).children('td').children('input').is(":checked")){
-                    NewToolsIcmpList.push($(this).find(".toolModalistAddr").html())
+            function toolcfg(obj,Save){
+                if($(obj).attr("disabled") == "disabled"){
+                    return
                 }
-            });
-            config["Network"][nAddr]["Tools"]["Icmpping"]=NewToolsIcmpList;
-            sessionStorage.setItem("config",JSON.stringify(config))
-            $('#toolModal').modal("hide")
-            return
-        }
-        $(".toolModallist").html("")
-        Addr=$(obj).parent().parent().find(".Addr").html()
-        selfconfig=config["Network"][Addr]
-        $.each(config["Network"], function(iAddr, agentconfig){
-            checked=""
-            $.each(selfconfig["Tools"]["Icmpping"], function(i, ip){
-                if(agentconfig["Addr"]==ip){
-                    checked="checked"
-                    return false
+                config=$.parseJSON(sessionStorage.getItem("config"))
+                if(Save){
+                    nAddr=$("#toolscfgAddr").val()
+                    NewToolsIcmpList = new Array()
+                    $('.toolModallist tr').each(function(i){
+                        if($(this).children('td').children('input').is(":checked")){
+                            NewToolsIcmpList.push($(this).find(".toolModalistAddr").html())
+                        }
+                    });
+                    config["Network"][nAddr]["Tools"]["Icmpping"]=NewToolsIcmpList;
+                    sessionStorage.setItem("config",JSON.stringify(config))
+                    $('#toolModal').modal("hide")
+                    return
                 }
-            })
-            $(".toolModallist").append("<tr>" +
-                "<td>"+agentconfig["Name"]+"</td>" +
-                "<td class='toolModalistAddr'>"+agentconfig["Addr"]+"</td>" +
-                "<td  class='form-horizontal' style='text-align: left'><input type='checkbox' style='margin-top: -3px' "+checked+">ICMP PING</td>" +
-                "</tr>")
-        })
-        $('#toolscfgAddr').val(Addr)
-        $('#toolModal').modal()
-    }
-    */
+                $(".toolModallist").html("")
+                Addr=$(obj).parent().parent().find(".Addr").html()
+                selfconfig=config["Network"][Addr]
+                $.each(config["Network"], function(iAddr, agentconfig){
+                    checked=""
+                    $.each(selfconfig["Tools"]["Icmpping"], function(i, ip){
+                        if(agentconfig["Addr"]==ip){
+                            checked="checked"
+                            return false
+                        }
+                    })
+                    $(".toolModallist").append("<tr>" +
+                        "<td>"+agentconfig["Name"]+"</td>" +
+                        "<td class='toolModalistAddr'>"+agentconfig["Addr"]+"</td>" +
+                        "<td  class='form-horizontal' style='text-align: left'><input type='checkbox' style='margin-top: -3px' "+checked+">ICMP PING</td>" +
+                        "</tr>")
+                })
+                $('#toolscfgAddr').val(Addr)
+                $('#toolModal').modal()
+            }
+            */
             //发送邮件测试
             function sendMailTest(obj) {
                 $(obj).html('测试邮件发送中(最长1分钟,请等待)...');
@@ -1468,7 +1468,14 @@
                         .parent()
                         .find('a')
                         .each(function (i, elm) {
-                            $(elm).removeAttr('disabled');
+                            if ($(obj).attr('id') == 'cb_tls') {
+                                if ($(obj).hasClass('selfAgentTls')) {
+                                    config['Tls'] = true;
+                                }
+                                config['Network'][Addr]['Tls'] = true;
+                            } else {
+                                $(elm).removeAttr('disabled');
+                            }
                             config['Network'][Addr]['Smartping'] = true;
                         });
                 } else {
@@ -1477,12 +1484,17 @@
                         .parent()
                         .find('a')
                         .each(function (i, elm) {
-                            $(elm).attr('disabled', 'true');
-                            config['Network'][Addr]['Smartping'] = false;
-                            config['Network'][Addr]['Ping'] = new Array();
-                            config['Network'][Addr]['Tools'] = new Object();
-                            config['Network'][Addr]['Tools']['Icmpping'] = new Array();
-                            config['Network'][Addr]['Topology'] = new Array();
+                            if ($(obj).hasClass('selfAgentTls')) {
+                                config['Tls'] = false;
+                            } else {
+                                $(elm).attr('disabled', 'true');
+                                config['Network'][Addr]['Smartping'] = false;
+                                config['Network'][Addr]['Ping'] = new Array();
+                                config['Network'][Addr]['Tools'] = new Object();
+                                config['Network'][Addr]['Tools']['Icmpping'] = new Array();
+                                config['Network'][Addr]['Topology'] = new Array();
+                            }
+                            config['Network'][Addr]['Tls'] = false;
                         });
                 }
                 sessionStorage.setItem('config', JSON.stringify(config));
@@ -1528,6 +1540,10 @@
                     if (config['Mode']['Endpoint'] != '') {
                         $('#Endpoint').val(config['Mode']['Endpoint']);
                     }
+                    checked = '';
+                    if (config['Tls']) {
+                        checked = 'checked';
+                    }
                     $('.selfagent').html(
                         '<tr>' +
                             "<td class='selfAgentName' id='selfAgentName'>" +
@@ -1535,7 +1551,9 @@
                             "</td><td class='selfAgentAddr Addr' id='selfAgentAddr'>" +
                             selfconfig['Addr'] +
                             '</td>' +
-                            "<td style='text-align:center'><input type='checkbox' checked disabled></td>" +
+                            "<td style='text-align:center'><input id='cb_sp' type='checkbox' checked disabled>&nbsp;<input class='selfAgentTls' id='cb_tls' type='checkbox' " +
+                            checked +
+                            " onclick='checkSP(this)'></td>" +
                             "<td style='text-align:center'><a class='btn btn-mini' onclick='pingcfg(this,false)'>配置</a></td>" +
                             "<td style='text-align:center'><a class='btn btn-mini' onclick='topocfg(this,false)'>配置</a></td>" +
                             //"<td style='text-align:center'><a class='btn btn-mini' onclick='toolcfg(this,false)'>配置</a></td>" +
@@ -1545,10 +1563,14 @@
                     $.each(config['Network'], function (Addr, agentconfig) {
                         if (config['Addr'] != Addr) {
                             checked = '';
+                            tls_checked = '';
                             disabled = 'disabled';
                             if (agentconfig['Smartping']) {
                                 checked = 'checked';
                                 disabled = '';
+                            }
+                            if (agentconfig['Tls']) {
+                                tls_checked = 'checked';
                             }
                             $('.agentlist').append(
                                 "<tr class='agentlist-" +
@@ -1559,8 +1581,10 @@
                                     "</td><td class='Addr'>" +
                                     agentconfig['Addr'] +
                                     '</td>' +
-                                    "<td style='text-align:center'><input type='checkbox' " +
+                                    "<td style='text-align:center'><input id='cb_sp' type='checkbox' " +
                                     checked +
+                                    " onclick='checkSP(this)'>&nbsp;<input id='cb_tls' type='checkbox' " +
+                                    tls_checked +
                                     " onclick='checkSP(this)'></td>" +
                                     "<td style='text-align:center'><a class='btn btn-mini' " +
                                     disabled +

@@ -682,10 +682,16 @@
                         }
                         $.each(result['Network'][result['Addr']]['Ping'], function (i, mAddr) {
                             if (isTarget(targets, result['Name'], result['Network'][mAddr]['Name'])) {
+                                tls = '';
+                                if (result['Network'][result['Addr']]['Tls']) {
+                                    tls = 's';
+                                }
                                 $('#lineChart').append(
                                     "<div class='img showcharts' " +
                                         "style='text-align:center;float:left;width:30.3%;height:130px;margin-right:3%;margin-top:20px;;background-size:100% 100%;' " +
-                                        "imgsrc='/api/graph.png?g=http://" +
+                                        "imgsrc='/api/graph.png?g=http" +
+                                        tls +
+                                        '://' +
                                         result['Addr'] +
                                         ':' +
                                         result['Port'] +
@@ -693,7 +699,9 @@
                                         mAddr +
                                         starts +
                                         "' " +
-                                        "apiurl='/api/proxy.json?g=http://" +
+                                        "apiurl='/api/proxy.json?g=http" +
+                                        tls +
+                                        '://' +
                                         result['Addr'] +
                                         ':' +
                                         result['Port'] +
